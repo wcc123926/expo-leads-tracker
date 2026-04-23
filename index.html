@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>展会线索管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-card.overdue {
+            border-left-color: #ef4444;
+        }
+
+        .stat-card.high-priority {
+            border-left-color: #f59e0b;
+        }
+
+        .stat-card.total {
+            border-left-color: #10b981;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 4px;
+        }
+
+        .stat-card.overdue .number {
+            color: #ef4444;
+        }
+
+        .stat-card.high-priority .number {
+            color: #f59e0b;
+        }
+
+        .stat-card.total .number {
+            color: #10b981;
+        }
+
+        .stat-card .label {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .filters-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .filters-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .filters-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #6b7280;
+            margin-bottom: 6px;
+        }
+
+        .filter-group select,
+        .filter-group input,
+        .filter-group textarea {
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s ease;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus,
+        .filter-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .leads-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .leads-header {
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .leads-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .leads-table-container {
+            overflow-x: auto;
+        }
+
+        .leads-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leads-table th {
+            background: #f9fafb;
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .leads-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .leads-table tr:hover {
+            background: #f9fafb;
+        }
+
+        .leads-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-new {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-contacted {
+            background: #fce7f3;
+            color: #9d174d;
+        }
+
+        .status-qualified {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-negotiation {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-closed-won {
+            background: #065f46;
+            color: white;
+        }
+
+        .status-closed-lost {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .priority-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .priority-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .priority-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .priority-low {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .overdue-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            background: #ef4444;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn.edit {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .action-btn.edit:hover {
+            background: #bfdbfe;
+        }
+
+        .action-btn.follow-up {
+            background: #fce7f3;
+            color: #9d174d;
+        }
+
+        .action-btn.follow-up:hover {
+            background: #fbcfe8;
+        }
+
+        .action-btn.delete {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .action-btn.delete:hover {
+            background: #fecaca;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #9ca3af;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: #374151;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .form-group label .required {
+            color: #ef4444;
+            margin-left: 4px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .modal-footer {
+            padding: 24px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .empty-state .icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .follow-up-history {
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .follow-up-history h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 12px;
+        }
+
+        .follow-up-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 3px solid #667eea;
+        }
+
+        .follow-up-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .follow-up-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .follow-up-date {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .follow-up-operator {
+            font-size: 12px;
+            font-weight: 500;
+            color: #667eea;
+        }
+
+        .follow-up-content {
+            font-size: 14px;
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        .company-name {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .contact-person {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .source-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .responsible-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            background: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        .date-info {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .date-info.overdue {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding-left: 40px;
+        }
+
+        .search-box::before {
+            content: '🔍';
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-bar {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎪 展会线索管理系统</h1>
+            <p>高效整理和跟进展会线索，提升转化率</p>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card total">
+                <div class="number" id="total-leads">0</div>
+                <div class="label">总线索数</div>
+            </div>
+            <div class="stat-card high-priority">
+                <div class="number" id="high-priority-leads">0</div>
+                <div class="label">高优先级</div>
+            </div>
+            <div class="stat-card overdue">
+                <div class="number" id="overdue-leads">0</div>
+                <div class="label">逾期待跟进</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="new-leads">0</div>
+                <div class="label">新线索</div>
+            </div>
+        </div>
+
+        <div class="filters-section">
+            <div class="filters-header">
+                <h2>🔍 筛选条件</h2>
+                <button class="btn btn-primary" id="add-lead-btn">
+                    <span>+</span> 新建线索
+                </button>
+            </div>
+            <div class="filters-grid">
+                <div class="filter-group search-box">
+                    <label>搜索</label>
+                    <input type="text" id="search-input" placeholder="搜索公司名称、联系人...">
+                </div>
+                <div class="filter-group">
+                    <label>状态</label>
+                    <select id="status-filter">
+                        <option value="">全部状态</option>
+                        <option value="new">新线索</option>
+                        <option value="contacted">已联系</option>
+                        <option value="qualified">已确认意向</option>
+                        <option value="negotiation">商务谈判中</option>
+                        <option value="closed-won">已成交</option>
+                        <option value="closed-lost">已流失</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>来源</label>
+                    <select id="source-filter">
+                        <option value="">全部来源</option>
+                        <option value="展会现场">展会现场</option>
+                        <option value="线上推广">线上推广</option>
+                        <option value="电话咨询">电话咨询</option>
+                        <option value="朋友介绍">朋友介绍</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>负责人</label>
+                    <select id="responsible-filter">
+                        <option value="">全部负责人</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>优先级</label>
+                    <select id="priority-filter">
+                        <option value="">全部优先级</option>
+                        <option value="high">高</option>
+                        <option value="medium">中</option>
+                        <option value="low">低</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>是否逾期</label>
+                    <select id="overdue-filter">
+                        <option value="">全部</option>
+                        <option value="yes">已逾期</option>
+                        <option value="no">未逾期</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-buttons">
+                <button class="btn btn-secondary" id="reset-filters-btn">重置筛选</button>
+            </div>
+        </div>
+
+        <div class="leads-section">
+            <div class="leads-header">
+                <h2>📋 线索列表</h2>
+            </div>
+            <div class="leads-table-container">
+                <table class="leads-table" id="leads-table">
+                    <thead>
+                        <tr>
+                            <th>公司信息</th>
+                            <th>联系方式</th>
+                            <th>来源</th>
+                            <th>负责人</th>
+                            <th>状态</th>
+                            <th>优先级</th>
+                            <th>下次跟进时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leads-tbody">
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty-state" id="empty-state" style="display: none;">
+                <div class="icon">📭</div>
+                <h3>暂无线索数据</h3>
+                <p>点击"新建线索"按钮添加第一条线索</p>
+                <button class="btn btn-primary" id="empty-add-btn">新建线索</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新建/编辑线索弹窗 -->
+    <div class="modal-overlay" id="lead-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modal-title">新建线索</h2>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="lead-form">
+                    <input type="hidden" id="lead-id">
+                    
+                    <div class="form-group">
+                        <label>公司名称 <span class="required">*</span></label>
+                        <input type="text" id="company-name" required placeholder="请输入公司名称">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>联系人 <span class="required">*</span></label>
+                            <input type="text" id="contact-person" required placeholder="请输入联系人姓名">
+                        </div>
+                        <div class="form-group">
+                            <label>联系电话</label>
+                            <input type="tel" id="contact-phone" placeholder="请输入联系电话">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>邮箱</label>
+                            <input type="email" id="contact-email" placeholder="请输入邮箱地址">
+                        </div>
+                        <div class="form-group">
+                            <label>来源 <span class="required">*</span></label>
+                            <select id="lead-source" required>
+                                <option value="">请选择来源</option>
+                                <option value="展会现场">展会现场</option>
+                                <option value="线上推广">线上推广</option>
+                                <option value="电话咨询">电话咨询</option>
+                                <option value="朋友介绍">朋友介绍</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>负责人 <span class="required">*</span></label>
+                            <select id="responsible-person" required>
+                                <option value="">请选择负责人</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>优先级 <span class="required">*</span></label>
+                            <select id="lead-priority" required>
+                                <option value="">请选择优先级</option>
+                                <option value="high">高</option>
+                                <option value="medium">中</option>
+                                <option value="low">低</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>状态 <span class="required">*</span></label>
+                            <select id="lead-status" required>
+                                <option value="">请选择状态</option>
+                                <option value="new">新线索</option>
+                                <option value="contacted">已联系</option>
+                                <option value="qualified">已确认意向</option>
+                                <option value="negotiation">商务谈判中</option>
+                                <option value="closed-won">已成交</option>
+                                <option value="closed-lost">已流失</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>下次跟进时间</label>
+                            <input type="datetime-local" id="next-follow-up">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>需求描述</label>
+                        <textarea id="requirements" placeholder="请输入客户的需求描述"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>备注</label>
+                        <textarea id="remarks" placeholder="请输入其他备注信息"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-btn">取消</button>
+                <button class="btn btn-primary" id="save-btn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 跟进记录弹窗 -->
+    <div class="modal-overlay" id="follow-up-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>📝 跟进记录</h2>
+                <button class="modal-close" id="follow-up-modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="follow-up-form">
+                    <input type="hidden" id="follow-up-lead-id">
+                    
+                    <div class="form-group">
+                        <label>跟进内容 <span class="required">*</span></label>
+                        <textarea id="follow-up-content" required placeholder="请输入本次跟进的内容..."></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>下次跟进时间</label>
+                            <input type="datetime-local" id="next-follow-up-new">
+                        </div>
+                        <div class="form-group">
+                            <label>变更状态</label>
+                            <select id="status-change">
+                                <option value="">不变更</option>
+                                <option value="new">新线索</option>
+                                <option value="contacted">已联系</option>
+                                <option value="qualified">已确认意向</option>
+                                <option value="negotiation">商务谈判中</option>
+                                <option value="closed-won">已成交</option>
+                                <option value="closed-lost">已流失</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+                
+                <div class="follow-up-history" id="follow-up-history">
+                    <h4>📋 历史跟进记录</h4>
+                    <div id="history-list">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="follow-up-cancel-btn">取消</button>
+                <button class="btn btn-primary" id="follow-up-save-btn">保存记录</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'exhibition_leads';
+        const RESPONSIBLE_PERSONS = ['张三', '李四', '王五', '赵六', '钱七', '孙八'];
+
+        const StatusConfig = {
+            'new': { label: '新线索', class: 'status-new' },
+            'contacted': { label: '已联系', class: 'status-contacted' },
+            'qualified': { label: '已确认意向', class: 'status-qualified' },
+            'negotiation': { label: '商务谈判中', class: 'status-negotiation' },
+            'closed-won': { label: '已成交', class: 'status-closed-won' },
+            'closed-lost': { label: '已流失', class: 'status-closed-lost' }
+        };
+
+        const PriorityConfig = {
+            'high': { label: '高', class: 'priority-high' },
+            'medium': { label: '中', class: 'priority-medium' },
+            'low': { label: '低', class: 'priority-low' }
+        };
+
+        let leads = [];
+        let currentFilters = {
+            search: '',
+            status: '',
+            source: '',
+            responsible: '',
+            priority: '',
+            overdue: ''
+        };
+
+        function init() {
+            loadLeads();
+            initResponsiblePersons();
+            renderLeads();
+            updateStats();
+            bindEvents();
+        }
+
+        function loadLeads() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try {
+                    leads = JSON.parse(stored);
+                } catch (e) {
+                    leads = [];
+                }
+            }
+        }
+
+        function saveLeads() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(leads));
+        }
+
+        function initResponsiblePersons() {
+            const responsibleFilter = document.getElementById('responsible-filter');
+            const responsibleSelect = document.getElementById('responsible-person');
+            
+            responsibleFilter.innerHTML = '<option value="">全部负责人</option>';
+            responsibleSelect.innerHTML = '<option value="">请选择负责人</option>';
+            
+            RESPONSIBLE_PERSONS.forEach(person => {
+                const option1 = document.createElement('option');
+                option1.value = person;
+                option1.textContent = person;
+                responsibleFilter.appendChild(option1);
+                
+                const option2 = document.createElement('option');
+                option2.value = person;
+                option2.textContent = person;
+                responsibleSelect.appendChild(option2);
+            });
+        }
+
+        function generateId() {
+            return 'lead_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}`;
+        }
+
+        function isOverdue(nextFollowUp) {
+            if (!nextFollowUp) return false;
+            const now = new Date();
+            const followUpDate = new Date(nextFollowUp);
+            return followUpDate < now;
+        }
+
+        function getFilteredLeads() {
+            return leads.filter(lead => {
+                if (currentFilters.search) {
+                    const searchLower = currentFilters.search.toLowerCase();
+                    const matchCompany = lead.companyName.toLowerCase().includes(searchLower);
+                    const matchContact = lead.contactPerson.toLowerCase().includes(searchLower);
+                    const matchPhone = lead.contactPhone && lead.contactPhone.toLowerCase().includes(searchLower);
+                    const matchEmail = lead.contactEmail && lead.contactEmail.toLowerCase().includes(searchLower);
+                    if (!matchCompany && !matchContact && !matchPhone && !matchEmail) {
+                        return false;
+                    }
+                }
+                
+                if (currentFilters.status && lead.status !== currentFilters.status) {
+                    return false;
+                }
+                
+                if (currentFilters.source && lead.source !== currentFilters.source) {
+                    return false;
+                }
+                
+                if (currentFilters.responsible && lead.responsiblePerson !== currentFilters.responsible) {
+                    return false;
+                }
+                
+                if (currentFilters.priority && lead.priority !== currentFilters.priority) {
+                    return false;
+                }
+                
+                if (currentFilters.overdue) {
+                    const overdue = isOverdue(lead.nextFollowUp);
+                    if (currentFilters.overdue === 'yes' && !overdue) {
+                        return false;
+                    }
+                    if (currentFilters.overdue === 'no' && overdue) {
+                        return false;
+                    }
+                }
+                
+                return true;
+            }).sort((a, b) => {
+                const priorityOrder = { 'high': 0, 'medium': 1, 'low': 2 };
+                if (priorityOrder[a.priority] !== priorityOrder[b.priority]) {
+                    return priorityOrder[a.priority] - priorityOrder[b.priority];
+                }
+                
+                if (a.nextFollowUp && b.nextFollowUp) {
+                    return new Date(a.nextFollowUp) - new Date(b.nextFollowUp);
+                }
+                if (a.nextFollowUp) return -1;
+                if (b.nextFollowUp) return 1;
+                
+                return new Date(b.createdAt) - new Date(a.createdAt);
+            });
+        }
+
+        function renderLeads() {
+            const filteredLeads = getFilteredLeads();
+            const tbody = document.getElementById('leads-tbody');
+            const emptyState = document.getElementById('empty-state');
+            
+            if (filteredLeads.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            tbody.innerHTML = filteredLeads.map(lead => {
+                const statusConfig = StatusConfig[lead.status] || StatusConfig['new'];
+                const priorityConfig = PriorityConfig[lead.priority] || PriorityConfig['medium'];
+                const overdue = isOverdue(lead.nextFollowUp);
+                const overdueClass = overdue ? 'overdue' : '';
+                
+                return `
+                    <tr data-id="${lead.id}">
+                        <td>
+                            <div class="company-name">${escapeHtml(lead.companyName)}</div>
+                            <div class="contact-person">${escapeHtml(lead.contactPerson)}</div>
+                        </td>
+                        <td>
+                            <div>${lead.contactPhone ? escapeHtml(lead.contactPhone) : '-'}</div>
+                            <div class="contact-person">${lead.contactEmail ? escapeHtml(lead.contactEmail) : '-'}</div>
+                        </td>
+                        <td>
+                            <span class="source-badge">${escapeHtml(lead.source)}</span>
+                        </td>
+                        <td>
+                            <span class="responsible-badge">${escapeHtml(lead.responsiblePerson)}</span>
+                        </td>
+                        <td>
+                            <span class="status-badge ${statusConfig.class}">${statusConfig.label}</span>
+                        </td>
+                        <td>
+                            <span class="priority-badge ${priorityConfig.class}">${priorityConfig.label}</span>
+                        </td>
+                        <td>
+                            ${overdue ? '<span class="overdue-badge">已逾期</span><br>' : ''}
+                            <span class="date-info ${overdueClass}">${formatDate(lead.nextFollowUp)}</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn edit" onclick="editLead('${lead.id}')">编辑</button>
+                                <button class="action-btn follow-up" onclick="openFollowUpModal('${lead.id}')">跟进</button>
+                                <button class="action-btn delete" onclick="deleteLead('${lead.id}')">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function updateStats() {
+            const totalLeads = leads.length;
+            const highPriorityLeads = leads.filter(l => l.priority === 'high').length;
+            const overdueLeads = leads.filter(l => isOverdue(l.nextFollowUp)).length;
+            const newLeads = leads.filter(l => l.status === 'new').length;
+            
+            document.getElementById('total-leads').textContent = totalLeads;
+            document.getElementById('high-priority-leads').textContent = highPriorityLeads;
+            document.getElementById('overdue-leads').textContent = overdueLeads;
+            document.getElementById('new-leads').textContent = newLeads;
+        }
+
+        function openModal(modalElement) {
+            modalElement.classList.add('active');
+        }
+
+        function closeModal(modalElement) {
+            modalElement.classList.remove('active');
+        }
+
+        function openAddLeadModal() {
+            document.getElementById('modal-title').textContent = '新建线索';
+            document.getElementById('lead-form').reset();
+            document.getElementById('lead-id').value = '';
+            openModal(document.getElementById('lead-modal'));
+        }
+
+        function editLead(id) {
+            const lead = leads.find(l => l.id === id);
+            if (!lead) return;
+            
+            document.getElementById('modal-title').textContent = '编辑线索';
+            document.getElementById('lead-id').value = lead.id;
+            document.getElementById('company-name').value = lead.companyName || '';
+            document.getElementById('contact-person').value = lead.contactPerson || '';
+            document.getElementById('contact-phone').value = lead.contactPhone || '';
+            document.getElementById('contact-email').value = lead.contactEmail || '';
+            document.getElementById('lead-source').value = lead.source || '';
+            document.getElementById('responsible-person').value = lead.responsiblePerson || '';
+            document.getElementById('lead-priority').value = lead.priority || '';
+            document.getElementById('lead-status').value = lead.status || '';
+            document.getElementById('next-follow-up').value = lead.nextFollowUp || '';
+            document.getElementById('requirements').value = lead.requirements || '';
+            document.getElementById('remarks').value = lead.remarks || '';
+            
+            openModal(document.getElementById('lead-modal'));
+        }
+
+        function saveLead() {
+            const form = document.getElementById('lead-form');
+            
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            const id = document.getElementById('lead-id').value;
+            const leadData = {
+                companyName: document.getElementById('company-name').value.trim(),
+                contactPerson: document.getElementById('contact-person').value.trim(),
+                contactPhone: document.getElementById('contact-phone').value.trim(),
+                contactEmail: document.getElementById('contact-email').value.trim(),
+                source: document.getElementById('lead-source').value,
+                responsiblePerson: document.getElementById('responsible-person').value,
+                priority: document.getElementById('lead-priority').value,
+                status: document.getElementById('lead-status').value,
+                nextFollowUp: document.getElementById('next-follow-up').value,
+                requirements: document.getElementById('requirements').value.trim(),
+                remarks: document.getElementById('remarks').value.trim()
+            };
+            
+            if (id) {
+                const index = leads.findIndex(l => l.id === id);
+                if (index !== -1) {
+                    leads[index] = { ...leads[index], ...leadData, updatedAt: new Date().toISOString() };
+                }
+            } else {
+                const newLead = {
+                    id: generateId(),
+                    ...leadData,
+                    followUpHistory: [],
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                leads.push(newLead);
+            }
+            
+            saveLeads();
+            renderLeads();
+            updateStats();
+            closeModal(document.getElementById('lead-modal'));
+        }
+
+        function deleteLead(id) {
+            if (!confirm('确定要删除这条线索吗？此操作不可恢复。')) {
+                return;
+            }
+            
+            leads = leads.filter(l => l.id !== id);
+            saveLeads();
+            renderLeads();
+            updateStats();
+        }
+
+        function openFollowUpModal(id) {
+            const lead = leads.find(l => l.id === id);
+            if (!lead) return;
+            
+            document.getElementById('follow-up-lead-id').value = id;
+            document.getElementById('follow-up-form').reset();
+            document.getElementById('next-follow-up-new').value = lead.nextFollowUp || '';
+            
+            renderFollowUpHistory(lead);
+            openModal(document.getElementById('follow-up-modal'));
+        }
+
+        function renderFollowUpHistory(lead) {
+            const historyList = document.getElementById('history-list');
+            const history = lead.followUpHistory || [];
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<p style="color: #6b7280; font-size: 14px;">暂无跟进记录</p>';
+                return;
+            }
+            
+            historyList.innerHTML = history.map(item => `
+                <div class="follow-up-item">
+                    <div class="follow-up-header">
+                        <span class="follow-up-operator">${escapeHtml(item.operator)}</span>
+                        <span class="follow-up-date">${formatDate(item.time)}</span>
+                    </div>
+                    <div class="follow-up-content">${escapeHtml(item.content)}</div>
+                    ${item.statusChange ? `<div style="margin-top: 8px; font-size: 12px; color: #6b7280;">状态变更: ${StatusConfig[item.statusChange]?.label || item.statusChange}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function saveFollowUp() {
+            const form = document.getElementById('follow-up-form');
+            
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            const leadId = document.getElementById('follow-up-lead-id').value;
+            const lead = leads.find(l => l.id === leadId);
+            if (!lead) return;
+            
+            const content = document.getElementById('follow-up-content').value.trim();
+            const nextFollowUp = document.getElementById('next-follow-up-new').value;
+            const statusChange = document.getElementById('status-change').value;
+            
+            const followUpItem = {
+                id: generateId(),
+                content: content,
+                operator: lead.responsiblePerson,
+                time: new Date().toISOString(),
+                statusChange: statusChange || null
+            };
+            
+            if (!lead.followUpHistory) {
+                lead.followUpHistory = [];
+            }
+            lead.followUpHistory.unshift(followUpItem);
+            
+            if (nextFollowUp) {
+                lead.nextFollowUp = nextFollowUp;
+            }
+            
+            if (statusChange) {
+                lead.status = statusChange;
+            }
+            
+            lead.updatedAt = new Date().toISOString();
+            
+            saveLeads();
+            renderLeads();
+            updateStats();
+            closeModal(document.getElementById('follow-up-modal'));
+        }
+
+        function resetFilters() {
+            currentFilters = {
+                search: '',
+                status: '',
+                source: '',
+                responsible: '',
+                priority: '',
+                overdue: ''
+            };
+            
+            document.getElementById('search-input').value = '';
+            document.getElementById('status-filter').value = '';
+            document.getElementById('source-filter').value = '';
+            document.getElementById('responsible-filter').value = '';
+            document.getElementById('priority-filter').value = '';
+            document.getElementById('overdue-filter').value = '';
+            
+            renderLeads();
+        }
+
+        function bindEvents() {
+            document.getElementById('add-lead-btn').addEventListener('click', openAddLeadModal);
+            document.getElementById('empty-add-btn').addEventListener('click', openAddLeadModal);
+            
+            document.getElementById('modal-close').addEventListener('click', () => closeModal(document.getElementById('lead-modal')));
+            document.getElementById('cancel-btn').addEventListener('click', () => closeModal(document.getElementById('lead-modal')));
+            document.getElementById('save-btn').addEventListener('click', saveLead);
+            
+            document.getElementById('follow-up-modal-close').addEventListener('click', () => closeModal(document.getElementById('follow-up-modal')));
+            document.getElementById('follow-up-cancel-btn').addEventListener('click', () => closeModal(document.getElementById('follow-up-modal')));
+            document.getElementById('follow-up-save-btn').addEventListener('click', saveFollowUp);
+            
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                currentFilters.search = e.target.value;
+                renderLeads();
+            });
+            
+            document.getElementById('status-filter').addEventListener('change', (e) => {
+                currentFilters.status = e.target.value;
+                renderLeads();
+            });
+            
+            document.getElementById('source-filter').addEventListener('change', (e) => {
+                currentFilters.source = e.target.value;
+                renderLeads();
+            });
+            
+            document.getElementById('responsible-filter').addEventListener('change', (e) => {
+                currentFilters.responsible = e.target.value;
+                renderLeads();
+            });
+            
+            document.getElementById('priority-filter').addEventListener('change', (e) => {
+                currentFilters.priority = e.target.value;
+                renderLeads();
+            });
+            
+            document.getElementById('overdue-filter').addEventListener('change', (e) => {
+                currentFilters.overdue = e.target.value;
+                renderLeads();
+            });
+            
+            document.getElementById('reset-filters-btn').addEventListener('click', resetFilters);
+            
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
+                        closeModal(overlay);
+                    }
+                });
+            });
+            
+            document.getElementById('lead-form').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
